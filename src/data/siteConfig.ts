@@ -2,23 +2,26 @@
  * Centralised AdmitEase brand, contact, social, and tracking configuration.
  * Replace empty strings with verified business details before publishing live.
  */
+const assetUrl = (path: string): string =>
+  `${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`;
+
 export const MEDIA_ASSETS = {
-  logo: '/assets/admitease-logo-transparent.png',
-  logoDarkBg: '/assets/admitease-logo-dark-bg.png',
-  heroStudents: '/src/assets/images/hero_indian_students_1797854532673.jpg',
-  mbaBusiness: '/src/assets/images/course_mba_business_1797854534862.jpg',
-  techEngineering: '/src/assets/images/course_tech_engineering_1797854535934.jpg',
-  pharmacyScience: '/src/assets/images/course_pharmacy_science_1797854536572.jpg',
-  parentStudent: '/src/assets/images/parent_student_guidance_1797854536920.jpg',
-  campusCourtyard: '/src/assets/images/modern_campus_courtyard_1797854536787.jpg',
-  mcaComputing: '/src/assets/images/course_mca_computing_1797855992714.jpg',
-  mtechResearch: '/src/assets/images/course_mtech_research_1797855990353.jpg',
-  bcomFinance: '/src/assets/images/course_bcom_finance_1797855991322.jpg',
-  bhmHospitality: '/src/assets/images/course_bhm_hospitality_1797855991929.jpg',
-  lawAdvocacy: '/src/assets/images/course_law_advocacy_1797855992312.jpg',
-  ugPgCampus: '/src/assets/images/course_ug_pg_campus_1797855992505.jpg',
-  articlePathways: '/src/assets/images/article_pathways_guide_1797856335832.jpg',
-  articleExamPrep: '/src/assets/images/article_exam_prep_1797856337305.jpg',
+  logo: assetUrl('/assets/admitease-logo-transparent.png'),
+  logoDarkBg: assetUrl('/assets/admitease-logo-dark-bg.png'),
+  heroStudents: assetUrl('/src/assets/images/hero_indian_students_1797854532673.jpg'),
+  mbaBusiness: assetUrl('/src/assets/images/course_mba_business_1797854534862.jpg'),
+  techEngineering: assetUrl('/src/assets/images/course_tech_engineering_1797854535934.jpg'),
+  pharmacyScience: assetUrl('/src/assets/images/course_pharmacy_science_1797854536572.jpg'),
+  parentStudent: assetUrl('/src/assets/images/parent_student_guidance_1797854536920.jpg'),
+  campusCourtyard: assetUrl('/src/assets/images/modern_campus_courtyard_1797854536787.jpg'),
+  mcaComputing: assetUrl('/src/assets/images/course_mca_computing_1797855992714.jpg'),
+  mtechResearch: assetUrl('/src/assets/images/course_mtech_research_1797855990353.jpg'),
+  bcomFinance: assetUrl('/src/assets/images/course_bcom_finance_1797855991322.jpg'),
+  bhmHospitality: assetUrl('/src/assets/images/course_bhm_hospitality_1797855991929.jpg'),
+  lawAdvocacy: assetUrl('/src/assets/images/course_law_advocacy_1797855992312.jpg'),
+  ugPgCampus: assetUrl('/src/assets/images/course_ug_pg_campus_1797855992505.jpg'),
+  articlePathways: assetUrl('/src/assets/images/article_pathways_guide_1797856335832.jpg'),
+  articleExamPrep: assetUrl('/src/assets/images/article_exam_prep_1797856337305.jpg'),
 } as const;
 
 export const SITE_CONFIG = {
