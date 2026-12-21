@@ -7,6 +7,7 @@ interface MediaImageProps {
   className?: string;
   fallbackTitle?: string;
   loading?: 'lazy' | 'eager';
+  fetchPriority?: 'high' | 'low' | 'auto';
 }
 
 export function MediaImage({
@@ -15,6 +16,7 @@ export function MediaImage({
   className = '',
   fallbackTitle,
   loading = 'lazy',
+  fetchPriority = 'auto',
 }: MediaImageProps) {
   const [failed, setFailed] = useState(false);
 
@@ -40,6 +42,8 @@ export function MediaImage({
       src={src}
       alt={alt}
       loading={loading}
+      fetchPriority={fetchPriority}
+      decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className={className}

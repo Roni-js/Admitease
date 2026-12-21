@@ -21,6 +21,7 @@ export function HeroSection({ onOpenCounselling, onOpenLegal }: HeroSectionProps
           src={MEDIA_ASSETS.heroStudents}
           alt="Confident Indian college students holding books and a laptop on a sunlit university campus"
           loading="eager"
+          fetchPriority="high"
           className="h-full w-full object-cover object-center"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-[#0B1433]/94 via-[#101C46]/82 to-[#101C46]/58" />
