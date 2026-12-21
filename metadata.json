@@ -1,0 +1,6 @@
+{
+  "name": "AdmitEase – Your Future. Our Guidance.",
+  "description": "Personalised college admission counselling across India for MBA, B.Tech, BBA, BCA, Pharmacy, Law, and UG/PG programmes for the 2027–28 session.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

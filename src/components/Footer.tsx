@@ -1,0 +1,183 @@
+import { MapPin, Phone, Clock } from 'lucide-react';
+import { MEDIA_ASSETS, SITE_CONFIG } from '../data/siteConfig';
+import type { LegalTab } from './LegalModal';
+
+interface FooterProps {
+  onOpenCounselling: (options: { source: string; defaultCourse?: string }) => void;
+  onOpenLegal: (tab: LegalTab) => void;
+}
+
+const POPULAR_COURSES = [
+  'MBA – Master of Business Administration',
+  'B.Tech – Bachelor of Technology',
+  'BBA – Bachelor of Business Administration',
+  'BCA – Bachelor of Computer Applications',
+  'B.Pharm – Bachelor of Pharmacy',
+  'Law – LLB & Integrated Law',
+];
+
+const ADMISSION_SERVICES = [
+  'Career & Course Guidance',
+  'College Shortlisting',
+  'Entrance Exam Awareness',
+  'Application Assistance',
+  'Scholarship Information',
+  'Education Loan Guidance',
+];
+
+const QUICK_LINKS = [
+  { label: 'Home', href: '#home' },
+  { label: 'Explore Courses', href: '#courses' },
+  { label: 'Admission Process', href: '#process' },
+  { label: 'Resources', href: '#resources' },
+  { label: 'FAQs', href: '#faq' },
+];
+
+export function Footer({ onOpenCounselling, onOpenLegal }: FooterProps) {
+  const { contact, social } = SITE_CONFIG;
+  const activeSocials = [
+    { label: 'Instagram', url: social.instagram },
+    { label: 'LinkedIn', url: social.linkedin },
+    { label: 'YouTube', url: social.youtube },
+    { label: 'Facebook', url: social.facebook },
+  ].filter((item) => Boolean(item.url));
+
+  return (
+    <footer className="bg-[#0B1433] pt-16 pb-24 text-slate-300 lg:pb-12">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-10 border-b border-white/10 pb-12 sm:grid-cols-2 lg:grid-cols-5">
+          {/* Brand column */}
+          <div className="lg:col-span-2">
+            <a
+              href="#home"
+              aria-label={`${SITE_CONFIG.brandName} – ${SITE_CONFIG.tagline}`}
+              className="inline-flex items-center p-0"
+            >
+              <img
+                src={MEDIA_ASSETS.logoDarkBg}
+                alt={`${SITE_CONFIG.brandName} – ${SITE_CONFIG.tagline}`}
+                className="h-12 w-auto object-contain sm:h-14"
+              />
+            </a>
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-400">
+              {SITE_CONFIG.description}
+            </p>
+
+            {activeSocials.length > 0 && (
+              <div className="mt-6 flex flex-wrap items-center gap-4 text-xs font-medium text-slate-300">
+                {activeSocials.map((item) => (
+                  <a
+                    key={item.label}
+                    href={item.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="transition-colors hover:text-[#FFC857]"
+                  >
+                    {item.label}
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Popular courses */}
+          <div>
+            <h3 className="font-display text-sm font-bold text-white">Popular Courses</h3>
+            <ul className="mt-4 space-y-2.5 text-sm text-slate-400">
+              {POPULAR_COURSES.map((course) => (
+                <li key={course}>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onOpenCounselling({ source: 'footer_course_click', defaultCourse: course })
+                    }
+                    className="text-left transition-colors hover:text-white"
+                  >
+                    {course.split(' – ')[0]}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Services + Quick Links */}
+          <div>
+            <h3 className="font-display text-sm font-bold text-white">Admission Services</h3>
+            <ul className="mt-4 space-y-2.5 text-sm text-slate-400">
+              {ADMISSION_SERVICES.map((service) => (
+                <li key={service}>{service}</li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Quick links & Contact */}
+          <div className="space-y-6">
+            <div>
+              <h3 className="font-display text-sm font-bold text-white">Quick Links</h3>
+              <ul className="mt-4 space-y-2 text-sm text-slate-400">
+                {QUICK_LINKS.map((link) => (
+                  <li key={link.href}>
+                    <a href={link.href} className="transition-colors hover:text-white">
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="font-display text-sm font-bold text-white">Contact</h3>
+              <ul className="mt-3 space-y-2.5 text-xs text-slate-400">
+                <li className="flex items-start gap-2">
+                  <Phone className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FFC857]" />
+                  <a href={`tel:${contact.phone}`} className="font-medium text-white hover:text-[#FFC857]">
+                    {contact.displayPhone}
+                  </a>
+                </li>
+                <li className="flex items-start gap-2">
+                  <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FFC857]" />
+                  <span>{contact.officeHours}</span>
+                </li>
+                {!contact.officeAddress.includes('siteConfig.ts') && (
+                  <li className="flex items-start gap-2">
+                    <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FFC857]" />
+                    <span>{contact.officeAddress}</span>
+                  </li>
+                )}
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-4 pt-8 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            © {new Date().getFullYear()} {SITE_CONFIG.brandName}. All rights reserved.
+          </p>
+          <div className="flex flex-wrap items-center gap-5">
+            <button
+              type="button"
+              onClick={() => onOpenLegal('privacy')}
+              className="transition-colors hover:text-white"
+            >
+              Privacy Policy
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenLegal('terms')}
+              className="transition-colors hover:text-white"
+            >
+              Terms &amp; Conditions
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenLegal('disclaimer')}
+              className="transition-colors hover:text-white"
+            >
+              Disclaimer
+            </button>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
