@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { SITE_CONFIG } from './data/siteConfig';
 import { captureUtmParams, initOptionalTrackers } from './utils/tracking';
@@ -20,6 +20,8 @@ import { LegalModal, type LegalTab } from './components/LegalModal';
 import { MobileStickyNav } from './components/MobileStickyNav';
 import { ConsentBanner } from './components/ConsentBanner';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
+import { NotFoundPage } from './components/NotFoundPage';
+import { getSeoPageByPath } from './data/seoData';
 
 const CLOSED_MODAL: CounsellingModalState = {
   open: false,
@@ -27,7 +29,13 @@ const CLOSED_MODAL: CounsellingModalState = {
   mode: 'counselling',
 };
 
-export default function App() {
+const SeoPage = lazy(() =>
+  import('./components/SeoPage').then((module) => ({
+    default: module.SeoPage,
+  })),
+);
+
+function HomeApp() {
   const [modalState, setModalState] = useState<CounsellingModalState>(CLOSED_MODAL);
   const [legalTab, setLegalTab] = useState<LegalTab>(null);
 
@@ -116,4 +124,25 @@ export default function App() {
       </div>
     </MotionConfig>
   );
+}
+
+export default function App() {
+  const pathname = window.location.pathname;
+  if (pathname !== '/') {
+    const seoPage = getSeoPageByPath(pathname);
+    return seoPage ? (
+      <Suspense
+        fallback={
+          <div className="min-h-screen bg-[#F8FAFF] px-6 py-24 text-center text-[#101C46]">
+            Loading page…
+          </div>
+        }
+      >
+        <SeoPage page={seoPage} />
+      </Suspense>
+    ) : (
+      <NotFoundPage />
+    );
+  }
+  return <HomeApp />;
 }

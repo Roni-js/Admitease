@@ -8,6 +8,10 @@ interface MediaImageProps {
   fallbackTitle?: string;
   loading?: 'lazy' | 'eager';
   fetchPriority?: 'high' | 'low' | 'auto';
+  width?: number;
+  height?: number;
+  srcSet?: string;
+  sizes?: string;
 }
 
 export function MediaImage({
@@ -17,6 +21,10 @@ export function MediaImage({
   fallbackTitle,
   loading = 'lazy',
   fetchPriority = 'auto',
+  width = 1200,
+  height = 896,
+  srcSet,
+  sizes,
 }: MediaImageProps) {
   const [failed, setFailed] = useState(false);
 
@@ -40,7 +48,11 @@ export function MediaImage({
   return (
     <img
       src={src}
+      srcSet={srcSet}
+      sizes={sizes}
       alt={alt}
+      width={width}
+      height={height}
       loading={loading}
       fetchPriority={fetchPriority}
       decoding="async"

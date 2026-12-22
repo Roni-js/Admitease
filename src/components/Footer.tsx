@@ -5,15 +5,16 @@ import type { LegalTab } from './LegalModal';
 interface FooterProps {
   onOpenCounselling: (options: { source: string; defaultCourse?: string }) => void;
   onOpenLegal: (tab: LegalTab) => void;
+  seoMode?: boolean;
 }
 
 const POPULAR_COURSES = [
-  'MBA – Master of Business Administration',
-  'B.Tech – Bachelor of Technology',
-  'BBA – Bachelor of Business Administration',
-  'BCA – Bachelor of Computer Applications',
-  'B.Pharm – Bachelor of Pharmacy',
-  'Law – LLB & Integrated Law',
+  { label: 'MBA – Master of Business Administration', slug: 'mba-admission-2027' },
+  { label: 'B.Tech – Bachelor of Technology', slug: 'btech-admission-2027' },
+  { label: 'BBA – Bachelor of Business Administration', slug: 'bba-admission-2027' },
+  { label: 'BCA – Bachelor of Computer Applications', slug: 'bca-admission-2027' },
+  { label: 'Pharmacy – Bachelor of Pharmacy', slug: 'pharmacy-admission-2027' },
+  { label: 'MCA – Master of Computer Applications', slug: 'mca-admission-2027' },
 ];
 
 const ADMISSION_SERVICES = [
@@ -26,14 +27,14 @@ const ADMISSION_SERVICES = [
 ];
 
 const QUICK_LINKS = [
-  { label: 'Home', href: '#home' },
-  { label: 'Explore Courses', href: '#courses' },
-  { label: 'Admission Process', href: '#process' },
-  { label: 'Resources', href: '#resources' },
-  { label: 'FAQs', href: '#faq' },
+  { label: 'Home', href: '#home', seoHref: '/' },
+  { label: 'Explore Courses', href: '#courses', seoHref: '/courses' },
+  { label: 'Universities', href: '#universities', seoHref: '/universities' },
+  { label: 'Resources', href: '#resources', seoHref: '/blog' },
+  { label: 'FAQs', href: '#faq', seoHref: '/admission-counselling' },
 ];
 
-export function Footer({ onOpenCounselling, onOpenLegal }: FooterProps) {
+export function Footer({ onOpenCounselling, onOpenLegal, seoMode = false }: FooterProps) {
   const { contact, social } = SITE_CONFIG;
   const activeSocials = [
     { label: 'Instagram', url: social.instagram },
@@ -49,13 +50,15 @@ export function Footer({ onOpenCounselling, onOpenLegal }: FooterProps) {
           {/* Brand column */}
           <div className="lg:col-span-2">
             <a
-              href="#home"
+              href={seoMode ? '/' : '#home'}
               aria-label={`${SITE_CONFIG.brandName} – ${SITE_CONFIG.tagline}`}
               className="inline-flex items-center p-0"
             >
               <img
                 src={MEDIA_ASSETS.logoDarkBg}
                 alt={`${SITE_CONFIG.brandName} – ${SITE_CONFIG.tagline}`}
+                width={1926}
+                height={619}
                 className="h-12 w-auto object-contain sm:h-14"
               />
             </a>
@@ -85,16 +88,28 @@ export function Footer({ onOpenCounselling, onOpenLegal }: FooterProps) {
             <h3 className="font-display text-sm font-bold text-white">Popular Courses</h3>
             <ul className="mt-4 space-y-2.5 text-sm text-slate-400">
               {POPULAR_COURSES.map((course) => (
-                <li key={course}>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onOpenCounselling({ source: 'footer_course_click', defaultCourse: course })
-                    }
-                    className="text-left transition-colors hover:text-white"
-                  >
-                    {course.split(' – ')[0]}
-                  </button>
+                <li key={course.slug}>
+                  {seoMode ? (
+                    <a
+                      href={`/courses/${course.slug}`}
+                      className="text-left transition-colors hover:text-white"
+                    >
+                      {course.label.split(' – ')[0]}
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onOpenCounselling({
+                          source: 'footer_course_click',
+                          defaultCourse: course.label,
+                        })
+                      }
+                      className="text-left transition-colors hover:text-white"
+                    >
+                      {course.label.split(' – ')[0]}
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>
@@ -117,7 +132,10 @@ export function Footer({ onOpenCounselling, onOpenLegal }: FooterProps) {
               <ul className="mt-4 space-y-2 text-sm text-slate-400">
                 {QUICK_LINKS.map((link) => (
                   <li key={link.href}>
-                    <a href={link.href} className="transition-colors hover:text-white">
+                    <a
+                      href={seoMode ? link.seoHref : link.href}
+                      className="transition-colors hover:text-white"
+                    >
                       {link.label}
                     </a>
                   </li>

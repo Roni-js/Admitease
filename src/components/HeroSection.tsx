@@ -19,9 +19,13 @@ export function HeroSection({ onOpenCounselling, onOpenLegal }: HeroSectionProps
       <div className="pointer-events-none absolute inset-0">
         <MediaImage
           src={MEDIA_ASSETS.heroStudents}
+          srcSet={`${MEDIA_ASSETS.heroStudentsSmall} 640w, ${MEDIA_ASSETS.heroStudentsMedium} 960w, ${MEDIA_ASSETS.heroStudents} 1376w`}
+          sizes="100vw"
           alt="Confident Indian college students holding books and a laptop on a sunlit university campus"
           loading="eager"
           fetchPriority="high"
+          width={1376}
+          height={768}
           className="h-full w-full object-cover object-center"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-[#0B1433]/94 via-[#101C46]/82 to-[#101C46]/58" />

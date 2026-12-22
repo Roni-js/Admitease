@@ -5,6 +5,7 @@ import { MEDIA_ASSETS, SITE_CONFIG } from '../data/siteConfig';
 
 interface NavbarProps {
   onOpenCounselling: (options?: { source?: string; mode?: 'counselling' | 'appointment' }) => void;
+  seoMode?: boolean;
 }
 
 const NAV_LINKS = [
@@ -15,7 +16,7 @@ const NAV_LINKS = [
   { label: 'Contact Us', href: '#contact' },
 ];
 
-export function Navbar({ onOpenCounselling }: NavbarProps) {
+export function Navbar({ onOpenCounselling, seoMode = false }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const { scrollYProgress } = useScroll();
@@ -47,13 +48,15 @@ export function Navbar({ onOpenCounselling }: NavbarProps) {
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-6 px-4 sm:h-16 sm:px-6 lg:gap-8 lg:px-8">
           {/* Zone 1: Transparent AdmitEase Logo */}
           <a
-            href="#home"
+            href={seoMode ? '/' : '#home'}
             aria-label={`${SITE_CONFIG.brandName} – ${SITE_CONFIG.tagline}`}
             className="inline-flex shrink-0 items-center p-0"
           >
             <img
               src={scrolled ? MEDIA_ASSETS.logo : MEDIA_ASSETS.logoDarkBg}
               alt={`${SITE_CONFIG.brandName} – ${SITE_CONFIG.tagline}`}
+              width={1926}
+              height={619}
               className="h-9 w-auto object-contain sm:h-10 lg:h-11"
             />
           </a>
@@ -66,7 +69,7 @@ export function Navbar({ onOpenCounselling }: NavbarProps) {
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
-                href={link.href}
+                href={seoMode ? `/${link.href}` : link.href}
                 className={`group relative py-1 text-sm font-medium whitespace-nowrap shrink-0 transition-colors ${
                   scrolled ? 'text-slate-700 hover:text-[#101C46]' : 'text-white/90 hover:text-white'
                 }`}
@@ -134,7 +137,7 @@ export function Navbar({ onOpenCounselling }: NavbarProps) {
               {NAV_LINKS.map((link, index) => (
                 <motion.a
                   key={link.href}
-                  href={link.href}
+                  href={seoMode ? `/${link.href}` : link.href}
                   initial={{ opacity: 0, x: -12 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.04 * index, duration: 0.2 }}

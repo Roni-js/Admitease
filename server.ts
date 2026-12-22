@@ -6,6 +6,14 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { GoogleGenAI } from '@google/genai';
+import compression from 'compression';
+import type { ViteDevServer } from 'vite';
+import {
+  getSeoPageByPath,
+  getSitemapEntries,
+  isSeoNamespace,
+} from './src/data/seoData.ts';
+import { injectSeoHtml } from './src/utils/seo.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -13,6 +21,56 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 const isProduction = process.env.NODE_ENV === 'production';
+
+function configuredOrigin(): string {
+  return (
+    process.env.SITE_URL?.trim().replace(/\/+$/, '') ??
+    `http://localhost:${PORT}`
+  );
+}
+
+function requestOrigin(req: Request): string {
+  const configured = process.env.SITE_URL?.trim();
+  if (configured) return configured.replace(/\/+$/, '');
+  const host = req.get('host');
+  return host ? `${req.protocol}://${host}` : configuredOrigin();
+}
+
+function xmlEscape(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function sitemapXml(origin: string): string {
+  const urls = getSitemapEntries()
+    .map(
+      (entry) =>
+        `  <url><loc>${xmlEscape(`${origin}${entry.path}`)}</loc><lastmod>${entry.lastmod}</lastmod></url>`,
+    )
+    .join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`;
+}
+
+function robotsTxt(origin: string): string {
+  return `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin/\n\nSitemap: ${origin}/sitemap.xml\n`;
+}
+
+function isAssetPath(pathname: string): boolean {
+  return (
+    pathname.startsWith('/assets/') ||
+    pathname.startsWith('/src/') ||
+    pathname.startsWith('/@vite/') ||
+    pathname.startsWith('/@react-refresh') ||
+    pathname.startsWith('/@id/') ||
+    pathname.startsWith('/@fs/') ||
+    pathname.startsWith('/node_modules/') ||
+    pathname === '/favicon.jpg'
+  );
+}
 
 app.set('trust proxy', 1);
 app.use(express.json({ limit: '64kb' }));
@@ -275,18 +333,111 @@ app.post('/api/ai-college-finder', async (req: Request, res: Response) => {
 });
 
 async function startServer(): Promise<void> {
+  let vite: ViteDevServer | undefined;
+
+  app.use(compression({ threshold: 1024 }));
+
+  app.use((_req: Request, res: Response, next) => {
+    const devConnectSources = isProduction
+      ? ''
+      : ' ws://localhost:* wss://localhost:*';
+    res.set({
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'SAMEORIGIN',
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
+      'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+      'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+      'Content-Security-Policy':
+        `default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com https://*.googletagmanager.com https://connect.facebook.net${devConnectSources}; frame-ancestors 'self'; base-uri 'self'; form-action 'self'`,
+    });
+    next();
+  });
+
+  app.get('/sitemap.xml', (_req: Request, res: Response) => {
+    res.type('application/xml').send(sitemapXml(configuredOrigin()));
+  });
+
+  app.get('/robots.txt', (_req: Request, res: Response) => {
+    res.type('text/plain').send(robotsTxt(configuredOrigin()));
+  });
+
   if (!isProduction) {
     const { createServer: createViteServer } = await import('vite');
-    const vite = await createViteServer({
+    vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
     });
-    app.use(vite.middlewares);
+  }
+
+  app.get('*', async (req: Request, res: Response, next) => {
+    if (isAssetPath(req.path)) {
+      next();
+      return;
+    }
+
+    const page = getSeoPageByPath(req.path);
+    if (page) {
+      try {
+        let html: string;
+        if (isProduction) {
+          html = await fs.readFile(
+            path.resolve(__dirname, 'dist/index.html'),
+            'utf-8',
+          );
+        } else {
+          const source = await fs.readFile(
+            path.resolve(__dirname, 'index.html'),
+            'utf-8',
+          );
+          html = await vite!.transformIndexHtml(req.originalUrl, source);
+        }
+        res
+          .status(200)
+          .set('Cache-Control', 'no-cache')
+          .send(
+            injectSeoHtml(
+              html,
+              page,
+              requestOrigin(req),
+              process.env.GSC_VERIFICATION,
+            ),
+          );
+      } catch (err: unknown) {
+        console.error('SEO HTML render error:', err);
+        res.status(500).send('Unable to render this page.');
+      }
+      return;
+    }
+
+    if (isSeoNamespace(req.path) || req.path !== '/') {
+      res.status(404).send('Page not found');
+      return;
+    }
+
+    next();
+  });
+
+  if (!isProduction) {
+    app.use(vite!.middlewares);
   } else {
     const distPath = path.resolve(__dirname, 'dist');
-    app.use(express.static(distPath));
+    app.use(
+      express.static(distPath, {
+        maxAge: 0,
+        setHeaders(res: Response, filePath: string) {
+          const hashedAsset =
+            filePath.includes(`${path.sep}dist${path.sep}assets${path.sep}`) &&
+            /-[A-Za-z0-9_-]{8,}\.[a-z0-9]+$/i.test(filePath);
+          if (hashedAsset) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          } else {
+            res.setHeader('Cache-Control', 'no-cache');
+          }
+        },
+      }),
+    );
     app.get('*', (_req: Request, res: Response) => {
-      res.sendFile(path.join(distPath, 'index.html'));
+      res.status(404).send('Page not found');
     });
   }
 

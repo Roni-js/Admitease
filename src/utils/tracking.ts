@@ -67,9 +67,24 @@ export function initOptionalTrackers(): void {
   if (trackersInitialized || getConsentChoice() !== 'granted') return;
   trackersInitialized = true;
 
-  const { ga4MeasurementId, metaPixelId, googleAdsConversionId } = SITE_CONFIG.tracking;
+  const {
+    ga4MeasurementId,
+    gtmContainerId,
+    metaPixelId,
+    googleAdsConversionId,
+  } = SITE_CONFIG.tracking;
 
-  if (ga4MeasurementId || googleAdsConversionId) {
+  if (gtmContainerId) {
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(gtmContainerId)}`;
+    document.head.appendChild(script);
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({
+      event: 'gtm.js',
+      'gtm.start': Date.now(),
+    });
+  } else if (ga4MeasurementId || googleAdsConversionId) {
     const primaryId = ga4MeasurementId || googleAdsConversionId;
     const script = document.createElement('script');
     script.async = true;
@@ -102,6 +117,11 @@ export function initOptionalTrackers(): void {
 
 export function trackEvent(eventName: string, params: Record<string, string> = {}): void {
   if (getConsentChoice() !== 'granted') return;
+  if (SITE_CONFIG.tracking.gtmContainerId) {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ event: eventName, ...params });
+    return;
+  }
   if (typeof window.gtag === 'function') {
     window.gtag('event', eventName, params);
   }

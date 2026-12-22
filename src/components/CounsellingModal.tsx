@@ -54,6 +54,8 @@ export function CounsellingModal({ state, onClose, onOpenLegal }: CounsellingMod
               <img
                 src={MEDIA_ASSETS.logo}
                 alt={`${SITE_CONFIG.brandName} – ${SITE_CONFIG.tagline}`}
+                width={1926}
+                height={619}
                 className="mb-2 h-9 w-auto object-contain"
               />
               <p className="text-xs font-semibold tracking-[0.12em] text-[#4361EE] uppercase">

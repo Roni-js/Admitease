@@ -5,10 +5,15 @@
 const assetUrl = (path: string): string =>
   `${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`;
 
+const heroAssetUrl = (filename: string): string =>
+  new URL(`../assets/images/${filename}`, import.meta.url).href;
+
 export const MEDIA_ASSETS = {
   logo: assetUrl('/assets/admitease-logo-transparent.webp'),
   logoDarkBg: assetUrl('/assets/admitease-logo-dark-bg.webp'),
-  heroStudents: assetUrl('/src/assets/images/hero_indian_students_1797854532673.webp'),
+  heroStudents: heroAssetUrl('hero_indian_students_1797854532673.webp'),
+  heroStudentsSmall: heroAssetUrl('hero_indian_students_1797854532673-640.webp'),
+  heroStudentsMedium: heroAssetUrl('hero_indian_students_1797854532673-960.webp'),
   mbaBusiness: assetUrl('/src/assets/images/course_mba_business_1797854534862.webp'),
   techEngineering: assetUrl('/src/assets/images/course_tech_engineering_1797854535934.webp'),
   pharmacyScience: assetUrl('/src/assets/images/course_pharmacy_science_1797854536572.webp'),
@@ -48,9 +53,11 @@ export const SITE_CONFIG = {
    * Optional marketing tracking IDs. Scripts activate strictly after explicit user consent.
    */
   tracking: {
-    ga4MeasurementId: '',
-    metaPixelId: '',
-    googleAdsConversionId: '',
+    ga4MeasurementId: import.meta.env.VITE_GA4_MEASURE_ID ?? '',
+    gtmContainerId: import.meta.env.VITE_GTM_CONTAINER_ID ?? '',
+    metaPixelId: import.meta.env.VITE_META_PIXEL_ID ?? '',
+    googleAdsConversionId: import.meta.env.VITE_GOOGLE_ADS_CONVERSION_ID ?? '',
+    gscVerification: import.meta.env.VITE_GSC_VERIFICATION ?? '',
   },
   /**
    * Set to true only after adding verified testimonials in src/data/testimonials.ts.
