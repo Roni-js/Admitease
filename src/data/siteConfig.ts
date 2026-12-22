@@ -44,8 +44,8 @@ export const SITE_CONFIG = {
     officeHours: 'Mon – Sat · 10:00 AM – 7:00 PM IST',
   },
   social: {
-    instagram: '',
-    linkedin: '',
+    instagram: 'https://www.instagram.com/_admitease/?utm_source=chatgpt.com',
+    linkedin: 'https://in.linkedin.com/company/admitease2024?utm_source=chatgpt.com',
     youtube: '',
     facebook: '',
   },

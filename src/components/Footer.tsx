@@ -1,4 +1,4 @@
-import { MapPin, Phone, Clock } from 'lucide-react';
+import { Clock, Instagram, Linkedin, MapPin, Phone } from 'lucide-react';
 import { MEDIA_ASSETS, SITE_CONFIG } from '../data/siteConfig';
 import type { LegalTab } from './LegalModal';
 
@@ -37,8 +37,8 @@ const QUICK_LINKS = [
 export function Footer({ onOpenCounselling, onOpenLegal, seoMode = false }: FooterProps) {
   const { contact, social } = SITE_CONFIG;
   const activeSocials = [
-    { label: 'Instagram', url: social.instagram },
-    { label: 'LinkedIn', url: social.linkedin },
+    { label: 'Instagram', url: social.instagram, icon: Instagram },
+    { label: 'LinkedIn', url: social.linkedin, icon: Linkedin },
     { label: 'YouTube', url: social.youtube },
     { label: 'Facebook', url: social.facebook },
   ].filter((item) => Boolean(item.url));
@@ -67,18 +67,27 @@ export function Footer({ onOpenCounselling, onOpenLegal, seoMode = false }: Foot
             </p>
 
             {activeSocials.length > 0 && (
-              <div className="mt-6 flex flex-wrap items-center gap-4 text-xs font-medium text-slate-300">
-                {activeSocials.map((item) => (
-                  <a
-                    key={item.label}
-                    href={item.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="transition-colors hover:text-[#FFC857]"
-                  >
-                    {item.label}
-                  </a>
-                ))}
+              <div className="mt-6">
+                <h3 className="font-display text-sm font-bold text-white">Connect With Us</h3>
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  {activeSocials.map((item) => {
+                    const Icon = item.icon;
+
+                    return (
+                      <a
+                        key={item.label}
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Follow AdmitEase on ${item.label}`}
+                        title={`Follow AdmitEase on ${item.label}`}
+                        className="group inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-slate-300 transition-all duration-300 hover:-translate-y-1 hover:border-[#FFC857] hover:bg-[#FFC857] hover:text-[#0B1433] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFC857]"
+                      >
+                        {Icon ? <Icon className="h-5 w-5" aria-hidden="true" /> : item.label[0]}
+                      </a>
+                    );
+                  })}
+                </div>
               </div>
             )}
           </div>
