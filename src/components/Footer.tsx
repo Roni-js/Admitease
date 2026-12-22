@@ -169,7 +169,7 @@ export function Footer({ onOpenCounselling, onOpenLegal, seoMode = false }: Foot
 
         <div className="flex flex-col gap-4 pt-8 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {new Date().getFullYear()} {SITE_CONFIG.brandName}. All rights reserved.
+            © 2024 {SITE_CONFIG.brandName}. All rights reserved.
           </p>
           <div className="flex flex-wrap items-center gap-5">
             <button
